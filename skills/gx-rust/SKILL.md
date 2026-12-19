@@ -7,6 +7,12 @@ description: Implicit rule for idiomatic Rust. Apply automatically when writing,
 
 Follow the surrounding crate's conventions. Apply these practices only to the requested changes. For review-only requests, assess the changes against these practices without editing files.
 
+## Code style
+
+- Separate standalone `if` and `match` expressions, loops, multiline function calls, and other multiline expressions from adjacent steps with a blank line. Keep call chains and related `if`/`else` branches together. Leave no blank lines between arms of the same `match`.
+- Use a blank line to separate `return` or a block's final expression from preceding statements.
+- Give every named function a short `///` doc comment describing its purpose, an important condition, or a side effect. For tests, describe the scenario being checked.
+
 ## Ownership and allocation
 
 - Borrow data when a function only needs a temporary view. Take ownership when the function consumes the value or needs to keep it.
