@@ -2,6 +2,13 @@
 
 The checks below are not exhaustive. Investigate risks specific to the change even when all Cargo checks pass.
 
+## Applicable skills
+
+- Apply `gx-rust` to Rust code, including tests.
+- Apply `gx-rust-sqlx` to SQLx queries, pools, transactions, migrations, and offline builds with `.sqlx`, regardless of driver.
+
+## Verification
+
 Identify affected crates from the selected changes, including manifests, features, build scripts, and dependency updates. Skip Cargo checks for unrelated changes in a mixed repository.
 
 Look for verification tasks at the repository root and in affected workspaces and crates. Inspect `Makefile`, `justfile`, `Taskfile.yml`, `Makefile.toml`, Cargo aliases in `.cargo/config.toml`, and similar project tooling.

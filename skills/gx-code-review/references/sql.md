@@ -4,6 +4,11 @@ The checks below are not exhaustive. Trace changed queries through their callers
 
 Account for unapplied migrations before treating a difference between the live schema and the code as a defect.
 
+## Applicable skills
+
+- Apply `gx-sqlite` to SQLite schemas and queries, including SQL in migrations and application code. Identify the target database from the change and its context.
+- Apply `gx-rust-sqlx` to queries and migrations managed by Rust SQLx, regardless of driver. When checking offline metadata, use `cargo sqlx prepare --check` or the project's check-only equivalent.
+
 ## Temporary databases for project checks
 
 Project checks may create, migrate, populate, and remove a database solely for that run without a user-supplied connection. Inspect the task and its dependencies to verify that writes target only the disposable database and leave project files unchanged.

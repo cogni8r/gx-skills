@@ -9,17 +9,17 @@ description: Explicit command to review changes in a subagent, rank defects by s
 
 - The main agent must delegate the entire review to one subagent. If delegation is unavailable or forbidden, explain why and stop before running checks. If the subagent fails, report the incomplete review. Never substitute a main-agent review.
 - Give the reviewer the requested scope, constraints, and access to this skill and its references. For an explicitly supplied database, pass only a variable name or a target free of credentials. If the request contains secrets, delegate with a sanitized prompt and no inherited conversation.
-- Pass the reviewer the activation conditions and instructions or accessible locations of installed language and framework rules that cover review. If the affected languages or frameworks are unknown, let the reviewer select rules from this list after inspecting the diff.
+- Pass the reviewer the names, activation conditions, and accessible locations of installed review rules so it can select them after inspecting the diff. If a location is inaccessible to the reviewer, provide the relevant instructions directly.
 - A subagent assigned this review performs it directly without further delegation. Return its findings, rule violations, and verification status to the user.
 
 ## Review the requested changes
 
 1. Honor the requested diff, commit range, branch, paths, or staged snapshot. Otherwise include staged, unstaged, and untracked changes. Inspect the selected versions even when the working tree differs. Note any mismatch that limits test results.
 2. Read surrounding code, callers, and tests. Trace changed behavior across component boundaries. Report only issues introduced by the change.
-3. Apply matching review rules alongside the relevant guides. If an optional rule is unavailable, continue with the general workflow and applicable guides.
-   - Read [Rust](references/rust.md) for affected Rust code, crates, or build configuration. For Rust code, also apply `gx-rust` when available.
+3. Read the relevant guides and apply all matching review rules. Load each applicable skill named in the guides only once. If a skill is unavailable, continue with the remaining rules and guides.
+   - Read [Rust](references/rust.md) for changes to Rust code, crates, build configuration, or offline query metadata in Rust projects.
    - Read [SQL](references/sql.md) for changed queries, schema, or migrations, including SQL embedded in source code. Also read it before running project checks that use a database. Apply both guides to SQL embedded in Rust.
-4. Run relevant, terminating checks. Prefer project commands from repository instructions, task runners, CI, or documentation. Use check-only formatting and linting. Do not edit project files, stage changes, commit, or launch applications or servers for manual verification.
+4. Run relevant, terminating checks. Prefer project commands from repository instructions, task runners, CI, or documentation. Use check-only modes for formatting, linting, and generated metadata. Do not edit project files, stage changes, commit, or launch applications or servers for manual verification.
 
 ## Report
 
