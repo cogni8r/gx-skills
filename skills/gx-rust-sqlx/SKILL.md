@@ -11,9 +11,8 @@ Check the project's SQLx version, enabled Cargo features, database driver and ex
 
 - For new projects, create reversible migrations with `cargo sqlx migrate add -r <name>`. Give each `.up.sql` and `.down.sql` pair one version distinct from all other migrations. Check for timestamp collisions when generating several pairs.
 - Once a migration has run on a shared database, preserve its files. Make subsequent schema and data changes in new migrations.
-- Undo schema changes in reverse dependency order. A schema rollback may discard data when dropping a column or table. Document exactly what will be lost in the down script.
-- For the initial seed of a table that stores user data, clear the entire table on rollback with an unfiltered `DELETE` (e.g. `DELETE FROM projects;`). This removes both seed rows and rows added by users.
-- Seed reference data in a separate migration. On rollback, identify only the rows it introduced using stable keys. Delete the entire seed set atomically. If user data references any seed row, fail the rollback and preserve **all** seed rows and user references. Use a single atomic delete with restrictive foreign keys or an equivalent transactional safeguard. Avoid cascades and nullified links.
+- Insert any initial rows in the same migration that creates the table. To undo table creation, use `DROP TABLE` alone.
+- Undo schema changes in reverse dependency order. Document any data loss in the down script.
 - For new desktop apps and single-instance servers, run pending migrations before serving requests or using application data. Stop startup on failure. For distributed deployments, run migrations in a dedicated deployment step. When embedding migrations with `sqlx::migrate!`, ensure adding a migration file triggers a rebuild.
 
 ## Queries and results
