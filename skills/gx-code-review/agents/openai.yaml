@@ -1,7 +1,7 @@
 interface:
   display_name: "Gx Code Review"
-  short_description: "Review changes in a subagent and rank defects by severity"
-  default_prompt: "Use $gx-code-review to review my changes and report concrete defects by severity."
+  short_description: "Review changes for defects and rule violations in a subagent"
+  default_prompt: "Use $gx-code-review to review my changes, rank defects by severity, and report rule violations separately."
 
 policy:
   allow_implicit_invocation: false
