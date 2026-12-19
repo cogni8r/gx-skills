@@ -1,0 +1,7 @@
+interface:
+  display_name: "Gx Short"
+  short_description: "Shorten the last reply without losing meaning"
+  default_prompt: "Use $gx-short to shorten your last reply without losing meaning."
+
+policy:
+  allow_implicit_invocation: false

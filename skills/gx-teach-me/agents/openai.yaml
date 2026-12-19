@@ -1,0 +1,7 @@
+interface:
+  display_name: "Gx Teach Me"
+  short_description: "Learn how to solve a task yourself"
+  default_prompt: "Use $gx-teach-me to teach me how to solve this task myself."
+
+policy:
+  allow_implicit_invocation: false

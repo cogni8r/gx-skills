@@ -1,0 +1,7 @@
+interface:
+  display_name: "Gx Commit Message"
+  short_description: "Draft a concise Conventional Commit message"
+  default_prompt: "Use $gx-commit-message to draft a Conventional Commit message for my changes."
+
+policy:
+  allow_implicit_invocation: false
