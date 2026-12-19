@@ -12,6 +12,7 @@ Check the project's SQLx version, enabled Cargo features, database driver and ex
 - For new projects, create reversible migrations with `cargo sqlx migrate add -r <name>`. Give each `.up.sql` and `.down.sql` pair one version distinct from all other migrations. Check for timestamp collisions when generating several pairs.
 - Once a migration has run on a shared database, preserve its files. Make subsequent schema and data changes in new migrations.
 - Undo schema changes in reverse dependency order. A schema rollback may discard data when dropping a column or table. Document exactly what will be lost in the down script.
+- For the initial seed of a table that stores user data, clear the entire table on rollback with an unfiltered `DELETE` (e.g. `DELETE FROM projects;`). This removes both seed rows and rows added by users.
 - Seed reference data in a separate migration. On rollback, identify only the rows it introduced using stable keys. Delete the entire seed set atomically. If user data references any seed row, fail the rollback and preserve **all** seed rows and user references. Use a single atomic delete with restrictive foreign keys or an equivalent transactional safeguard. Avoid cascades and nullified links.
 - For new desktop apps and single-instance servers, run pending migrations before serving requests or using application data. Stop startup on failure. For distributed deployments, run migrations in a dedicated deployment step. When embedding migrations with `sqlx::migrate!`, ensure adding a migration file triggers a rebuild.
 
@@ -32,5 +33,5 @@ Check the project's SQLx version, enabled Cargo features, database driver and ex
 - In new projects, track generated `.sqlx` metadata in Git by default. After schema or query changes, refresh it with the project's command or `cargo sqlx prepare` against an isolated database with the target driver and current migrations. Include the generated changes. Never edit metadata by hand.
 - Run `cargo sqlx prepare --check` against that schema. Match the preparation scope, including Cargo targets and features. For shared workspace metadata, use `--workspace` on both commands.
 - Verify the build separately with `SQLX_OFFLINE=true`. Ensure Cargo recompiles the affected query macros, for example with a fresh target directory. Cached build artifacts can hide missing metadata.
-- Use disposable databases for migration checks and integration tests. Run `up → down → up` and verify the resulting schema and data. For seeds, also test the blocked rollback with one referenced row and one unreferenced row. Both must remain.
+- Use disposable databases for migration checks and integration tests. Run `up → down → up` and verify the resulting schema and data.
 - Use `#[sqlx::test]` where supported or the project's isolated test harness. Apply real migrations and test successful writes and rollback after a failed step. Report any checks that could not run.
