@@ -19,7 +19,8 @@ Use lowercase `snake_case` for identifiers and uppercase SQL keywords.
 ## Tables and values
 
 - Use `STRICT` for new tables on SQLite 3.37 or later. Use `NOT NULL` for required values, `CHECK` for domain restrictions and `UNIQUE` for business or idempotency keys at their actual scope.
-- Use `id INTEGER PRIMARY KEY` for entity tables. Omit `id` on insert so SQLite assigns it, except for enum tables. Add `AUTOINCREMENT` only when automatic reuse of previously committed IDs after deletion must be prevented.
+- Use `id INTEGER PRIMARY KEY` for entity tables. Add `AUTOINCREMENT` only when automatic reuse of previously committed IDs after deletion must be prevented.
+- For regular tables, omit `id` on insert so SQLite assigns it. You may specify `id` explicitly for initial rows only in the migration that creates the table.
 - Store flags as `INTEGER` constrained to 0 or 1, for example `is_active INTEGER NOT NULL CHECK (is_active IN (0, 1))`.
 - Store instants such as `created_at` as `INTEGER` Unix seconds by default. When finer precision is required, name the unit explicitly, as in `started_at_ms`. Convert milliseconds to seconds before using SQLite's `unixepoch` modifier.
 - Store calendar dates such as `due_date` as `TEXT` in `YYYY-MM-DD` format. Include units in duration names such as `duration_seconds`.
