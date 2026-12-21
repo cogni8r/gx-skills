@@ -36,7 +36,7 @@ INSERT INTO app_status_enum (id, name) VALUES (1, 'draft'), (2, 'published');
 
 ## Relationships
 
-Keep related tables in the same SQLite database. Ensure `PRAGMA foreign_keys` returns `1` on each connection. Enable it before starting a transaction. Choose deletion behavior according to ownership and use cascading deletes only when dependent rows should disappear with their parent.
+Keep related tables in the same SQLite database. Ensure `PRAGMA foreign_keys` returns `1` on each connection. Enable it before starting a transaction. Never define cascading deletes in migrations, whether through `ON DELETE CASCADE` or triggers.
 
 For a simple many-to-many link, join both full table names with `_xref_` in the order that expresses the relationship. Items have tags, so `app_items` comes first. Use a composite primary key and `WITHOUT ROWID`. Give the association its own `id` when it becomes an independently referenced entity.
 
