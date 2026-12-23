@@ -1,0 +1,7 @@
+interface:
+  display_name: "Gx Shorten an Article"
+  short_description: "Summarize an article’s main points in your language"
+  default_prompt: "Use $gx-shorten-an-article to summarize the article at <URL> in my language."
+
+policy:
+  allow_implicit_invocation: false
