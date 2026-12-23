@@ -14,16 +14,42 @@ Apply these rules within the requested scope. Flag existing deviations in the af
 
 ## Feature boundaries
 
-- For code organization, treat every Rust module under `src/features/`, including nested modules, as a feature.
+- A feature owns a distinct application capability. Its internal modules implement parts of that capability.
 - Give each feature one clear responsibility. Keep its types, business logic, queries, handlers, routes, and views together as applicable.
 - Keep items private by default. Expose only the interface callers need, with the narrowest sufficient visibility. Access other features through their interfaces and keep dependencies explicit.
-- Keep domain code with its owning feature even when another feature needs it. Reserve `shared` for common infrastructure and domain-neutral code needed by multiple features.
+- Keep domain code with its owning feature even when another feature needs it. Reserve common infrastructure and domain-neutral code needed by multiple features.
 
-## Child features
+## Inside a feature
 
-- A feature can start in a single file. When it grows unwieldy, consider splitting out cohesive responsibilities that can change independently. Keep helpers with their owner if they have no responsibility of their own.
-- Put child features in the parent's matching directory. Use short names such as `tasks/sync.rs`. Repeat the parent name only to avoid ambiguity or a conflict.
-- Keep child interfaces within the parent module. For example, declare `mod sync;` in `src/features/tasks.rs` and use `pub(super)` for the items the parent needs in `src/features/tasks/sync.rs`. Other features call the interface defined by `tasks`.
+- A feature can start in a single file. Split out cohesive responsibilities as the feature grows. Keep helpers with their owner.
+- Put child features in the parent's matching directory. Each child has its own name, such as `task_tracker/activities.rs`, and owns its internal modules.
+- Use short, descriptive names for internal modules. Different features can use the same filename, such as `activities/service.rs` and `intervals/service.rs`. Repeat the owning feature's name only to resolve ambiguity or a naming conflict.
+- Keep internal modules private. For example, declare `mod service;` in `activities.rs` and use `pub(super)` for items needed within `activities`. Expose child features through their parent's interface.
+
+### File responsibilities
+
+Use these roles when splitting a feature. Create only the files it needs. Keep types, errors, and helpers with the code that owns them.
+
+- Feature root (e.g., `activities.rs`) — declare internal modules and expose the feature's interface.
+- `handlers.rs` — handle incoming HTTP requests or gRPC calls. Keep feature-defined HTTP routes in the same file as their handlers. Check the request format, call the service, and map results and errors to protocol-specific responses and status codes.
+- `client.rs` — build outgoing HTTP or gRPC requests, call external APIs through the application's transport, and decode responses.
+- `consumer.rs` — decode incoming messages, validate their format, and call the service. Handle processing failures and broker-specific acknowledgments or Kafka offset commits according to the application's delivery policy.
+- `producer.rs` — serialize outgoing messages, set keys and headers as needed, publish to the appropriate destination, and report delivery failures to the caller.
+- `service.rs` — enforce business rules and coordinate operations, including transaction boundaries. Keep business decisions in pure functions that the service calls with the data it gathers.
+- `repository.rs` — execute database queries, map rows to feature types, and perform writes. Use the same transaction for all steps of an atomic operation.
+- `files.rs` — handle filesystem access, file formats, and I/O errors.
+
+For example, if archived activities cannot be timed, the handler checks the ID format, the repository loads the activity, and the service rejects the start request if the activity is archived. The handler maps that rejection to an HTTP response.
+
+### Multiple implementations of a role
+
+Use short filenames by default. When a feature uses multiple protocols, brokers, or storage backends for the same role, prefix each filename for that role with the technology name.
+
+- Handlers and clients — `http_handlers.rs` and `grpc_handlers.rs`, or `http_client.rs` and `grpc_client.rs`.
+- Consumers and producers — `kafka_consumer.rs` and `rabbitmq_consumer.rs`, or `kafka_producer.rs` and `rabbitmq_producer.rs`.
+- Repositories — `postgres_repository.rs` and `sqlite_repository.rs`.
+
+Apply this rule independently to each role. A feature with HTTP and gRPC handlers and a single Kafka consumer still uses `consumer.rs`.
 
 ## Testing
 
@@ -32,6 +58,7 @@ Apply these rules within the requested scope. Flag existing deviations in the af
 
 ## Business feature documentation
 
+- Write and maintain all business feature documentation in English.
 - Start with a product area. Identify groups of behaviors that serve one business purpose, share closely related rules, and depend little on other groups (high cohesion, low coupling). Document each such business feature separately, regardless of module or crate boundaries.
 - Keep one Markdown document per business feature in the project's root `docs/` directory, shared by client and server. For example, describe goal setting and progress tracking together in `docs/time-tracker/goals.md` when they share the same goal rules. Do not create a README for each module.
 - Briefly explain the purpose, business rules, key conditions, outcomes, and exceptions. Omit implementation details and client/server breakdowns.
