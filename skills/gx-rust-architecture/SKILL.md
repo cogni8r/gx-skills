@@ -14,7 +14,7 @@ Apply these rules within the requested scope. Flag existing deviations in the af
 
 ## Feature boundaries
 
-- Treat every Rust module under `src/features/`, including nested modules, as a feature.
+- For code organization, treat every Rust module under `src/features/`, including nested modules, as a feature.
 - Give each feature one clear responsibility. Keep its types, business logic, queries, handlers, routes, and views together as applicable.
 - Keep items private by default. Expose only the interface callers need, with the narrowest sufficient visibility. Access other features through their interfaces and keep dependencies explicit.
 - Keep domain code with its owning feature even when another feature needs it. Reserve `shared` for common infrastructure and domain-neutral code needed by multiple features.
@@ -30,11 +30,12 @@ Apply these rules within the requested scope. Flag existing deviations in the af
 - Separate pure logic from side effects. Keep database access, network calls, and system clock reads in the caller. Pass the values the logic needs as explicit arguments.
 - Unit-test pure functions with fixed inputs and expected results.
 
-## Feature documentation
+## Business feature documentation
 
-- Give each feature its own `README.md` in the directory matching its module name, even for a single-file feature. Document `tasks.rs` in `tasks/README.md` and `tasks/sync.rs` in `tasks/sync/README.md`.
-- State the feature's purpose, business rules, and key behavior, including important conditions, outcomes, and exceptions. Keep it concise. Omit filler and implementation details.
-- When adding or changing a feature, create its README if missing and update any affected documentation in the same change.
+- Start with a product area. Identify groups of behaviors that serve one business purpose, share closely related rules, and depend little on other groups (high cohesion, low coupling). Document each such business feature separately, regardless of module or crate boundaries.
+- Keep one Markdown document per business feature in the project's root `docs/` directory, shared by client and server. For example, describe goal setting and progress tracking together in `docs/time-tracker/goals.md` when they share the same goal rules. Do not create a README for each module.
+- Briefly explain the purpose, business rules, key conditions, outcomes, and exceptions. Omit implementation details and client/server breakdowns.
+- When adding a business feature or changing its behavior, update the affected documents in the same change. Create any that are missing. Leave documentation untouched for internal changes that preserve behavior, even if a document is missing.
 
 ## Shared contracts
 
