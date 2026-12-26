@@ -1,6 +1,6 @@
 ---
 name: gx-rust-architecture
-description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, shared contracts between crates, feature behavior, or feature documentation. Also apply when separating pure logic from side effects or writing, organizing, or reviewing Rust unit and integration tests. Skip syntax explanations and unrelated local edits.
+description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, shared contracts between crates, feature behavior, or feature documentation. Also apply when separating pure logic from side effects or writing, changing, organizing, or reviewing Rust tests, including checks for duplicate or obsolete scenarios. Skip syntax explanations and unrelated local edits.
 ---
 
 # Gx Rust Architecture
@@ -66,6 +66,12 @@ Place each test with the narrowest module responsible for its expected outcome, 
 - **Shared contracts** — Keep tests of the contract itself with its definition. Test each consumer's or provider's use of the contract with that implementation.
 
 Keep helpers and fixtures with their owning tests. Share them across features only when they are domain-neutral and needed by multiple features.
+
+### Test suite review
+
+- Whenever you add, edit, move, or remove a feature's tests, review its entire test suite, including unit and integration tests outside the edited files. For each test, check whether the expected behavior is still required and which regressions would go undetected without it.
+- Look for duplicate scenarios among existing tests and before adding new ones. Compare preconditions, actions, and expected outcomes across test files and levels. Keep overlapping tests when they catch distinct failures, such as a broken business rule and an incorrect HTTP response.
+- Reuse or extend existing coverage where possible. Within the requested scope, update outdated expectations and consolidate redundant tests without losing distinct coverage. Report obsolete or redundant tests outside that scope with their locations and reasons.
 
 ## Business feature documentation
 
