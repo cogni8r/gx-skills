@@ -1,6 +1,6 @@
 ---
 name: gx-rust-architecture
-description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, shared contracts between crates, feature behavior, or feature documentation. Also apply when separating pure logic from side effects or writing, changing, organizing, or reviewing Rust tests, including checks for duplicate or obsolete scenarios. Skip syntax explanations and unrelated local edits.
+description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, or shared contracts between crates. Also apply when separating pure logic from side effects or writing, changing, organizing, or reviewing Rust tests, including checks for duplicate or obsolete scenarios. Skip syntax explanations and unrelated local edits.
 ---
 
 # Gx Rust Architecture
@@ -65,21 +65,19 @@ Place each test with the narrowest module responsible for its expected outcome, 
 - **Application composition and initialization** — Test how the application connects and configures its components. For example, verify which feature each main menu item opens or which router history mode the application selects at startup.
 - **Shared contracts** — Keep tests of the contract itself with its definition. Test each consumer's or provider's use of the contract with that implementation.
 
-Keep helpers and fixtures with their owning tests. Share them across features only when they are domain-neutral and needed by multiple features.
+### Test module organization
+
+- Under `src/`, keep small test suites in an inline `mod tests`. Move larger suites into `tests.rs` under the owning module's directory.
+- Keep helpers, fixtures, and mocks used by a single test module in that module.
+- When multiple test modules need the same supporting code, extract it into `test_support.rs` under their nearest common owning module. Keep test scenarios in `tests`.
+- Keep feature-specific test support within its owning feature. Share only domain-neutral utilities across features.
+- Under `src/`, gate both `tests` and `test_support` module declarations with `#[cfg(test)]`. Use the narrowest sufficient visibility.
 
 ### Test suite review
 
 - Whenever you add, edit, move, or remove a feature's tests, review its entire test suite, including unit and integration tests outside the edited files. For each test, check whether the expected behavior is still required and which regressions would go undetected without it.
 - Look for duplicate scenarios among existing tests and before adding new ones. Compare preconditions, actions, and expected outcomes across test files and levels. Keep overlapping tests when they catch distinct failures, such as a broken business rule and an incorrect HTTP response.
 - Reuse or extend existing coverage where possible. Within the requested scope, update outdated expectations and consolidate redundant tests without losing distinct coverage. Report obsolete or redundant tests outside that scope with their locations and reasons.
-
-## Business feature documentation
-
-- Write and maintain all business feature documentation in English.
-- Start with a product area. Identify groups of behaviors that serve one business purpose, share closely related rules, and depend little on other groups (high cohesion, low coupling). Document each such business feature separately, regardless of module or crate boundaries.
-- Keep one Markdown document per business feature in the project's root `docs/` directory, shared by client and server. For example, describe goal setting and progress tracking together in `docs/time-tracker/goals.md` when they share the same goal rules. Do not create a README for each module.
-- Briefly explain the purpose, business rules, key conditions, outcomes, and exceptions. Omit implementation details and client/server breakdowns.
-- When adding a business feature or changing its behavior, update the affected documents in the same change. Create any that are missing. Leave documentation untouched for internal changes that preserve behavior, even if a document is missing.
 
 ## Shared contracts
 
