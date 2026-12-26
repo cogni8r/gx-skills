@@ -1,6 +1,6 @@
 ---
 name: gx-rust-architecture
-description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, shared contracts between crates, feature behavior, or feature documentation. Also apply when separating pure logic from side effects or writing or reviewing unit tests for that logic. Skip syntax explanations and unrelated local edits.
+description: Implicit rule for Rust application architecture. Apply automatically when designing, changing, or reviewing module structure, code placement, shared contracts between crates, feature behavior, or feature documentation. Also apply when separating pure logic from side effects or writing, organizing, or reviewing Rust unit and integration tests. Skip syntax explanations and unrelated local edits.
 ---
 
 # Gx Rust Architecture
@@ -55,6 +55,17 @@ Apply this rule independently to each role. A feature with HTTP and gRPC handler
 
 - Separate pure logic from side effects. Keep database access, network calls, and system clock reads in the caller. Pass the values the logic needs as explicit arguments.
 - Unit-test pure functions with fixed inputs and expected results.
+
+### Test ownership and isolation
+
+Place each test with the narrowest module responsible for its expected outcome, regardless of how the test triggers it. Split independent checks. Keep an integration scenario together when the interaction itself is the behavior under test.
+
+- **Features** — Test domain behavior with the owning feature or child feature. Keep tests of parent-managed interactions between children with the parent. A feature test may use the main menu to leave a page and check whether a pending request stays active.
+- **Shared components and infrastructure** — Test each component's own behavior, such as router history or menu keyboard navigation. Prefer domain-neutral inputs. If the API requires feature-specific values, treat them as opaque inputs and avoid changing the production API solely for test isolation.
+- **Application composition and initialization** — Test how the application connects and configures its components. For example, verify which feature each main menu item opens or which router history mode the application selects at startup.
+- **Shared contracts** — Keep tests of the contract itself with its definition. Test each consumer's or provider's use of the contract with that implementation.
+
+Keep helpers and fixtures with their owning tests. Share them across features only when they are domain-neutral and needed by multiple features.
 
 ## Business feature documentation
 
